@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html id="html-root" lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Couple Secrets Pro - Yaareb Nazar</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700&family=Montserrat:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #050510;
+            --accent: #c5a059;
+            --gold-bright: #ffd700;
+            --glass: rgba(255, 255, 255, 0.05);
+            --bulb-glow: rgba(255, 215, 0, 0.8);
+        }
+
+        body {
+            margin: 0; padding: 0;
+            font-family: 'Tajawal', 'Montserrat', sans-serif;
+            background: var(--bg);
+            color: #fff;
+            overflow: hidden;
+            height: 100vh;
+            display: flex; justify-content: center; align-items: center;
+        }
+
+        .stars {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(ellipse at bottom, #1B2735 0%, #090A0F 100%);
+            z-index: -1;
+        }
+
+        .star {
+            position: absolute; background: white; border-radius: 50%;
+            opacity: 0.5; animation: twinkle var(--duration) infinite;
+        }
+
+        @keyframes twinkle { 0%, 100% { opacity: 0.3; } 50% { opacity: 1; scale: 1.2; } }
+
+        /* تصميم المصباح المطور */
+        .bulb-wrapper {
+            position: relative;
+            width: 80px;
+            height: 150px;
+            margin: 0 auto 30px;
+        }
+
+        .bulb-base {
+            width: 30px; height: 30px; background: #444; margin: 0 auto;
+            border-radius: 0 0 5px 5px; border-top: 3px solid #222;
+            position: relative; z-index: 2;
+        }
+
+        .bulb-glass {
+            width: 60px; height: 80px; background: rgba(255, 255, 255, 0.1);
+            border-radius: 50% 50% 40% 40%; margin: -5px auto 0;
+            position: relative; border: 1px solid rgba(255,255,255,0.2);
+            transition: all 1.5s ease;
+        }
+
+        .filament {
+            position: absolute; top: 30%; left: 50%; transform: translateX(-50%);
+            width: 4px; height: 25px; background: var(--gold-bright);
+            border-radius: 2px; box-shadow: 0 0 15px var(--gold-bright);
+            transition: 1s;
+        }
+
+        /* حالة الإضاءة */
+        .bulb-glass.on {
+            background: rgba(255, 215, 0, 0.2);
+            box-shadow: 0 0 50px var(--bulb-glow), inset 0 0 20px var(--bulb-glow);
+            border-color: var(--gold-bright);
+        }
+
+        .bulb-glass.off {
+            background: rgba(50, 50, 50, 0.1);
+            box-shadow: none;
+            border-color: rgba(255,255,255,0.1);
+        }
+
+        .bulb-glass.off .filament {
+            background: #333;
+            box-shadow: none;
+        }
+
+        /* أنميشن الوميض قبل الإطفاء */
+        @keyframes flicker {
+            0%, 20%, 40%, 60% { opacity: 1; }
+            10%, 30%, 50% { opacity: 0.3; }
+        }
+
+        .flicker { animation: flicker 0.6s linear 2; }
+
+        /* الواجهات والأزرار (نفس التصميم الفخم السابق) */
+        .screen { display: none; text-align: center; width: 90%; max-width: 500px; animation: fadeIn 0.8s ease-out; }
+        .screen.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+
+        .glass-box {
+            background: var(--glass); backdrop-filter: blur(25px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 40px; border-radius: 40px; box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+        }
+
+        .btn {
+            background: linear-gradient(45deg, var(--accent), var(--gold-bright));
+            color: #000; border: none; padding: 15px 45px; border-radius: 50px;
+            font-weight: bold; font-size: 1.1rem; cursor: pointer; margin: 10px;
+            transition: 0.3s;
+        }
+        .btn:hover { transform: translateY(-3px); box-shadow: 0 10px 20px rgba(197, 160, 89, 0.4); }
+
+        .dev-credit { margin-top: 30px; font-size: 0.7rem; opacity: 0.5; letter-spacing: 2px; text-transform: uppercase; }
+
+        .grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; margin-top: 20px; }
+        .cell {
+            aspect-ratio: 1/1; background: var(--glass); border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 12px; display: flex; justify-content: center; align-items: center;
+            font-size: 1.5rem; color: var(--accent); cursor: pointer; transition: 0.4s;
+        }
+        .cell.used { opacity: 0.15; pointer-events: none; filter: blur(1px); }
+
+        #overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.96); display: none; justify-content: center; align-items: center; z-index: 100;
+        }
+        .card { background: #fff; color: #000; padding: 45px; border-radius: 35px; text-align: center; width: 85%; max-width: 450px; }
+
+        @media (max-width: 600px) { .grid { grid-template-columns: repeat(4, 1fr); } }
+    </style>
+</head>
+<body>
+
+    <div class="stars" id="star-field"></div>
+
+    <div id="lang-screen" class="screen active">
+        <div class="glass-box">
+            <h2>Choose Language / اختر اللغة</h2>
+            <button class="btn" onclick="setLang('ar')">العربية</button>
+            <button class="btn" onclick="setLang('en')">English</button>
+            <div class="dev-credit">BY YAAREB NAZAR</div>
+        </div>
+    </div>
+
+    <div id="mood-screen" class="screen">
+        <div class="glass-box">
+            <h2 id="mood-title"></h2>
+            <div class="bulb-wrapper">
+                <div class="bulb-base"></div>
+                <div id="main-bulb" class="bulb-glass on">
+                    <div class="filament"></div>
+                </div>
+            </div>
+            <p id="mood-text" style="line-height: 1.6; opacity: 0.9; margin-bottom: 25px;"></p>
+            <button class="btn" onclick="nextScreen('setup-screen')">التالي / Next</button>
+            <div class="dev-credit">BY YAAREB NAZAR</div>
+        </div>
+    </div>
+
+    <div id="setup-screen" class="screen">
+        <div class="glass-box">
+            <h2 id="setup-title"></h2>
+            <input type="text" id="p1" style="width: 85%; padding: 15px; margin: 10px 0; border-radius: 12px; border: 1px solid var(--accent); background: #000; color: #fff; text-align: center;">
+            <input type="text" id="p2" style="width: 85%; padding: 15px; margin: 10px 0; border-radius: 12px; border: 1px solid var(--accent); background: #000; color: #fff; text-align: center;">
+            <button class="btn" onclick="startGame()" id="start-game-btn" style="width: 90%;"></button>
+            <div class="dev-credit">BY YAAREB NAZAR</div>
+        </div>
+    </div>
+
+    <div id="game-board" class="screen">
+        <h2 id="turn-display" style="color: var(--gold-bright);"></h2>
+        <div class="grid" id="main-grid"></div>
+        <div class="dev-credit">BY YAAREB NAZAR</div>
+    </div>
+
+    <div id="overlay">
+        <div class="card">
+            <h3 id="popup-text"></h3>
+            <div id="timer" style="font-size: 3.5rem; color: #e91e63; font-weight: bold; margin: 15px 0;">15</div>
+            <button class="btn" id="done-btn" onclick="hidePopup()" style="background: #1a1a2e; color: #fff;"></button>
+        </div>
+    </div>
+
+    <script>
+        // نظام النجوم والصوت (كما في السابق)
+        const starField = document.getElementById('star-field');
+        for (let i = 0; i < 150; i++) {
+            const star = document.createElement('div');
+            star.className = 'star';
+            star.style.left = Math.random() * 100 + '%';
+            star.style.top = Math.random() * 100 + '%';
+            star.style.width = Math.random() * 2.5 + 'px';
+            star.style.setProperty('--duration', (Math.random() * 3 + 2) + 's');
+            starField.appendChild(star);
+        }
+
+        function playBeep() {
+            const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain); gain.connect(audioCtx.destination);
+            osc.frequency.setValueAtTime(880, audioCtx.currentTime);
+            gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+            osc.start();
+            gain.gain.exponentialRampToValueAtTime(0.00001, audioCtx.currentTime + 1.5);
+            osc.stop(audioCtx.currentTime + 1.5);
+        }
+
+        let currentLang = 'ar';
+        const dict = {
+            ar: {
+                moodT: "تهيئة الأجواء", moodD: "أطفئا الأنوار الآن.. كونا قريبين جداً تحت غطاء دافئ. الأجواء الآن لكما وحدكما.",
+                setupT: "من سيلعب؟", p1: "اسم الزوج", p2: "اسم الزوجة", start: "لنبدأ الآن", turn: "دور: ", done: "تم ✓",
+                tasks: [
+                    { t: "تجميد لمدة 15 ثانية: ابقَ في مكانك ودع شريكك يفعل ما يحلو له بك", s: true },
+                    { t: "قبلة لمدة 15 ثانية", s: true },
+                    { t: "عانقني لمدة 15 ثانية بقوة", s: true },
+                    { t: "تدليك رقيق لمدة 15 ثانية", s: true },
+                    { t: "ضع ماءً في فمك وسأحاول إضحاكك", s: false },
+                    { t: "أخبرني بسرك الكبير جداً", s: false }
+                ]
+            },
+            en: {
+                moodT: "Set the Mood", moodD: "Turn off the lights.. get cozy under a warm blanket. The room is now yours.",
+                setupT: "The Couple", p1: "Husband", p2: "Wife", start: "Let's Go", turn: "Turn: ", done: "Done ✓",
+                tasks: [
+                    { t: "15s Freeze: Stay still and let your partner do whatever they want", s: true },
+                    { t: "Kiss for 15 seconds", s: true },
+                    { t: "Strong hug for 15 seconds", s: true },
+                    { t: "Massage for 15 seconds", s: true },
+                    { t: "Put water in your mouth and I'll make you laugh", s: false },
+                    { t: "Tell me a super secret", s: false }
+                ]
+            }
+        };
+
+        function setLang(l) {
+            currentLang = l;
+            document.getElementById('html-root').dir = l === 'ar' ? 'rtl' : 'ltr';
+            const d = dict[l];
+            document.getElementById('mood-title').innerText = d.moodT;
+            document.getElementById('mood-text').innerText = d.moodD;
+            document.getElementById('setup-title').innerText = d.setupT;
+            document.getElementById('p1').placeholder = d.p1;
+            document.getElementById('p2').placeholder = d.p2;
+            document.getElementById('start-game-btn').innerText = d.start;
+            document.getElementById('done-btn').innerText = d.done;
+
+            nextScreen('mood-screen');
+            
+            // أنميشن المصباح المطور
+            const bulb = document.getElementById('main-bulb');
+            setTimeout(() => {
+                bulb.classList.add('flicker'); // يومض أولاً
+                setTimeout(() => {
+                    bulb.classList.remove('on');
+                    bulb.classList.add('off'); // ينطفئ نهائياً
+                }, 800);
+            }, 1500);
+        }
+
+        function nextScreen(id) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+        }
+
+        let players = [], currentIdx = 0, clock;
+
+        function startGame() {
+            const n1 = document.getElementById('p1').value, n2 = document.getElementById('p2').value;
+            if(!n1 || !n2) return;
+            players = [n1, n2];
+            nextScreen('game-board');
+            updateTurnText();
+            renderGrid();
+        }
+
+        function updateTurnText() {
+            document.getElementById('turn-display').innerText = dict[currentLang].turn + players[currentIdx];
+        }
+
+        function renderGrid() {
+            const grid = document.getElementById('main-grid');
+            let pool = [];
+            while(pool.length < 30) pool = pool.concat(dict[currentLang].tasks);
+            pool = pool.slice(0, 30).sort(() => Math.random() - 0.5);
+
+            pool.forEach((task, i) => {
+                const cell = document.createElement('div');
+                cell.className = 'cell';
+                cell.innerText = i + 1;
+                cell.onclick = () => {
+                    cell.classList.add('used');
+                    showPopup(task);
+                };
+                grid.appendChild(cell);
+            });
+        }
+
+        function showPopup(task) {
+            const over = document.getElementById('overlay'), txt = document.getElementById('popup-text'), 
+                  tmr = document.getElementById('timer'), btn = document.getElementById('done-btn');
+            txt.innerText = task.t;
+            over.style.display = 'flex';
+            if(task.s) {
+                tmr.style.display = 'block'; btn.style.display = 'none';
+                let s = 15; tmr.innerText = s;
+                clearInterval(clock);
+                clock = setInterval(() => {
+                    s--; tmr.innerText = s;
+                    if(s <= 0) { clearInterval(clock); playBeep(); setTimeout(hidePopup, 1500); }
+                }, 1000);
+            } else { tmr.style.display = 'none'; btn.style.display = 'block'; }
+        }
+
+        function hidePopup() {
+            document.getElementById('overlay').style.display = 'none';
+            currentIdx = currentIdx === 0 ? 1 : 0;
+            updateTurnText();
+        }
+    </script>
+</body>
+</html>
